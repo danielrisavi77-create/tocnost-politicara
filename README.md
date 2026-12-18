@@ -14,11 +14,12 @@ Nacrt istraživanja: [Claude dokument](https://claude.ai/artifact/6iPh6d4pT5d2JD
 
 | Faza | Sadržaj | Stanje |
 | --- | --- | --- |
-| 1 | Struktura, priručnik za kodiranje, skripte, prikupljanje Faktografovih provjera | u tijeku |
-| 2 | Kodiranje Faktografovih provjera (kontrolni skup), pilot pouzdanosti | čeka |
+| 1 | Struktura, priručnik za kodiranje, skripte, prikupljanje Faktografovih provjera | gotovo |
+| 2 | Kodiranje Faktografovih provjera (kontrolni skup), pilot pouzdanosti | prvi koder gotov, čeka drugog |
 | 3 | Korpus: ParlaMint-HR, konferencije, intervjui, društvene mreže; izdvajanje tvrdnji | čeka |
 | 4 | Provjera točnosti uzorka (300–400 tvrdnji po akteru), dvostruko kodiranje 20 % | čeka |
 | 5 | Analiza i pisanje članka | čeka |
+| 6 | Video: pokazatelji lica za ocijenjene tvrdnje (test hipoteze) | čeka |
 
 ## Struktura
 
@@ -29,6 +30,7 @@ scripts/parlamint_hr.py        govori jednog govornika iz ParlaMint-HR -> CSV
 scripts/izdvoji_tvrdnje.py     kandidati za provjerljive tvrdnje iz transkripata
 data/raw/                      prikupljeni podaci (skraćeni izvadci + poveznice)
 data/kodirano/tvrdnje.csv      kodirane tvrdnje (predložak s varijablama iz priručnika)
+data/kodirano/faktograf_kodirano_v1.csv   prvo kodiranje Faktografovih provjera 2020.–2026. (koder: Claude)
 .github/workflows/             automatsko prikupljanje u oblaku
 tests/                         testovi skripti
 ```
@@ -53,3 +55,10 @@ python scripts/collect_faktograf.py --out data/raw/faktograf.jsonl
   kratki izvadci (citirana izjava i zaključak) radi kodiranja; cijeli tekstovi
   pripadaju Faktografu i dostupni su preko poveznice uz svaki zapis.
 - Saborski govori: korpus ParlaMint-HR (CLARIN.SI, licenca CC BY).
+
+## Važno o Faktografovom kontrolnom skupu
+
+Faktograf ne provjerava nasumične izjave, nego one koje izgledaju sporno ili su
+važne. Udjeli netočnih tvrdnji u tom skupu zato **ne govore** koliko su akteri
+općenito točni; skup služi za kalibraciju ocjenjivanja i kao dio uzorka za
+video test, ne za usporedbu aktera.

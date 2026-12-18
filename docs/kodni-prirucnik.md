@@ -1,6 +1,6 @@
 # Priručnik za kodiranje i ocjenjivanje tvrdnji
 
-Verzija 0.1 · 18. prosinca 2026.
+Verzija 0.2 · 18. prosinca 2026.
 
 Priručnik se primjenjuje jednako na obojicu aktera. Mijenja se samo prije punog
 ocjenjivanja, nakon pilota; svaka promjena upisuje se u dnevnik promjena na kraju
@@ -51,7 +51,7 @@ Granični slučajevi:
 ### 3.1 Teme
 
 `gospodarstvo`, `cijene_inflacija`, `javne_financije`, `rad_place`,
-`demografija_iseljavanje`, `zdravstvo`, `obrazovanje`, `pravosudje_korupcija`,
+`demografija_iseljavanje`, `socijalna_politika`, `zdravstvo`, `obrazovanje`, `pravosudje_korupcija`,
 `ustav_institucije`, `vanjska_politika`, `obrana`, `izbori_stranke`,
 `povijest`, `okolis_energija`, `ostalo`.
 
@@ -96,3 +96,4 @@ odlomak. Postupak:
 ## Dnevnik promjena
 
 - 0.1 (2026-12-18): prva verzija.
+- 0.2 (2026-12-18): dodana tema `socijalna_politika`; dodana vrijednost `vrsta_clanka` (`provjera`, `analiza`, `drugi_akter`, `nejasno`). Kod Faktografovih provjera `datum` je zasad datum članka, a ne izjave; ispravlja se pri čitanju cijelog članka.
