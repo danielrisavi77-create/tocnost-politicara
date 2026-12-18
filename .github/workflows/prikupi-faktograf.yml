@@ -21,12 +21,16 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python scripts/collect_faktograf.py --out data/raw/faktograf.jsonl
+      - name: Prikupi
+        run: |
+          set -o pipefail
+          python scripts/collect_faktograf.py --out data/raw/faktograf.jsonl 2>&1 | tail -n 20 | tee data/raw/zadnje_pokretanje.log
       - name: Spremi podatke u repozitorij
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/faktograf.jsonl
+          git add data/raw/faktograf.jsonl data/raw/zadnje_pokretanje.log 2>/dev/null || git add data/raw/zadnje_pokretanje.log
           if git diff --cached --quiet; then
             echo "Nema promjena."
           else
