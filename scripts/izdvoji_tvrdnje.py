@@ -21,7 +21,7 @@ from pathlib import Path
 KRATICE = r"\b(?:npr|tzv|tj|sl|god|mil|mlrd|br|čl|st|prof|dr|mr|sc|itd|odn)\."
 
 BROJKA = re.compile(r"\d")
-POSTOTAK = re.compile(r"\b(posto|postotn\w*|%)", re.I)
+POSTOTAK = re.compile(r"(\bposto\b|\bpostot\w*|%)", re.I)
 IZNOS = re.compile(r"\b(eura?|kuna|milijun\w*|milijard\w*|tisuć\w*|BDP\w*)\b", re.I)
 USPOREDBA = re.compile(
     r"\b(najviš\w*|najniž\w*|najveć\w*|najmanj\w*|više nego|manje nego|prvi put|nikad(a)?|"

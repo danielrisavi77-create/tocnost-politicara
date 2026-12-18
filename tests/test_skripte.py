@@ -62,10 +62,32 @@ def test_parlamint_filtrira(tmp_path, monkeypatch):
         "u1\tPlaće su rasle 12 posto.\nu2\tGovor drugog zastupnika.\n", encoding="utf-8"
     )
     (k / "ParlaMint-HR_2021-03-04-0101-meta.tsv").write_text(
-        "ID\tSpeaker_name\nu1\tPlenković, Andrej\nu2\tBačić, Branko\n", encoding="utf-8"
+        "ID\tSitting\tTopic\tSpeaker_name\nu1\t2021-05-20\tZdravlje\tPlenković, Andrej\nu2\t2021-05-20\tOstalo\tBačić, Branko\n", encoding="utf-8"
     )
     out = tmp_path / "out.csv"
     monkeypatch.setattr(sys, "argv", ["x", "--korpus", str(tmp_path), "--govornik", "Andrej Plenković", "--out", str(out)])
     assert parlamint_hr.main() == 0
     redovi = list(csv.DictReader(out.open(encoding="utf-8")))
     assert len(redovi) == 1 and redovi[0]["tekst"] == "Plaće su rasle 12 posto." and redovi[0]["datum"] == "2021-03-04"
+    assert redovi[0]["tema"] == "Zdravlje" and redovi[0]["broj_rijeci"] == "5"
+
+
+def test_postoji_nije_postotak():
+    ok, s = je_kandidat("Europski ured za borbu protiv prijevara postoji radi zakonitog trošenja sredstava.")
+    assert not ok and "postotak" not in s
+    ok, s = je_kandidat("Nezaposlenost je pala za dva posto u prošloj godini, rekao sam.")
+    assert ok and "postotak" in s
+
+
+def test_predsjednik_zapis():
+    import collect_predsjednik as cp
+    o = {
+        "id": 7, "date": "2023-05-04T10:00:00", "type": "post",
+        "link": "https://www.predsjednik.hr/vijesti/izjava-predsjednika-za-medije/",
+        "title": {"rendered": "Izjava predsjednika Milanovića za medije"},
+        "content": {"rendered": "<p>Predsjednik je rekao: „Inflacija je u Hrvatskoj bila najviša u eurozoni.“</p><script>x</script>"},
+    }
+    z = cp.zapis(o)
+    assert z["datum"] == "2023-05-04" and z["rubrika"] == "vijesti" and z["izravni_govor"]
+    assert z["citati"] == ["Inflacija je u Hrvatskoj bila najviša u eurozoni."]
+    assert "x" not in z["tekst"].split()

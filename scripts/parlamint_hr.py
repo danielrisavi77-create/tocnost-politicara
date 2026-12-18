@@ -4,9 +4,13 @@ ParlaMint u tekstualnoj inačici za svaku sjednicu ima par datoteka:
     <ID>.txt        – svaki redak: ID_iskaza <TAB> tekst
     <ID>-meta.tsv   – metapodaci po iskazu (stupci uključuju ID i Speaker_name)
 
-Korpus se preuzima ručno ili u GitHub Actionsu s CLARIN.SI repozitorija
-(https://www.clarin.si/repository/xmlui/, zbirka ParlaMint, datoteka ParlaMint-HR*.tgz)
-i raspakira u mapu koja se predaje skripti.
+Korpus: ParlaMint 5.0, http://hdl.handle.net/11356/2004, datoteka ParlaMint-HR.tgz
+(~400 MB, CC BY 4.0). Preuzima ga scripts/preuzmi_parlamint.sh. Hrvatski dio
+pokriva 2003. – 15. srpnja 2022.; govori nakon toga nisu u korpusu.
+
+Datum: jedna datoteka = jedan dan zasjedanja; dan izlaganja je datum iz naziva
+datoteke (u TEI-u <date ana="#parla.sitting">). Stupac Sitting u TSV-u NIJE dan
+izlaganja: za sve iskaze jednog zasjedanja nosi isti kasniji datum, pa se ne koristi.
 
 Pokretanje:
     python scripts/parlamint_hr.py --korpus putanja/do/ParlaMint-HR.txt \
@@ -58,7 +62,8 @@ def main() -> int:
     broj = 0
     with args.out.open("w", encoding="utf-8", newline="") as izlaz:
         w = csv.writer(izlaz)
-        w.writerow(["iskaz_id", "datum", "sjednica", "govornik", "tekst"])
+        w.writerow(["iskaz_id", "datum", "sjednica", "zasjedanje", "govornik",
+                    "uloga", "ministar", "tema", "broj_rijeci", "tekst"])
         for meta in meta_datoteke:
             m = DATUM_RE.search(meta.name)
             datum = m.group(1) if m else ""
@@ -76,7 +81,10 @@ def main() -> int:
                     if iskazi is None:
                         iskazi = ucitaj_tekst(txt)
                     uid = red.get("ID") or red.get("Utterance_ID", "")
-                    w.writerow([uid, datum, meta.name.replace("-meta.tsv", ""), ime, iskazi.get(uid, "")])
+                    tekst = iskazi.get(uid, "")
+                    w.writerow([uid, datum, meta.name.replace("-meta.tsv", ""), red.get("Meeting", ""), ime,
+                                red.get("Speaker_role", ""), red.get("Speaker_minister", ""),
+                                red.get("Topic", ""), len(tekst.split()), tekst])
                     broj += 1
 
     print(f"Spremljeno {broj} iskaza u {args.out}", file=sys.stderr)

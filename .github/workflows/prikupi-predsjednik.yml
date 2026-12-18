@@ -1,0 +1,39 @@
+name: Prikupi objave predsjednika
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/collect_predsjednik.py
+      - .github/workflows/prikupi-predsjednik.yml
+  schedule:
+    - cron: "41 5 * * 1"   # svaki ponedjeljak
+
+permissions:
+  contents: write
+
+jobs:
+  prikupi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Prikupi
+        run: python scripts/collect_predsjednik.py --out data/raw/predsjednik.jsonl
+      - name: Spremi podatke u repozitorij
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/predsjednik_zapisnik.log 2>/dev/null || true
+          git add data/raw/predsjednik.jsonl 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nema promjena."
+          else
+            git commit -m "Podaci: objave predsjednika ($(date -u +%Y-%m-%d))"
+            git pull --rebase
+            git push
+          fi
