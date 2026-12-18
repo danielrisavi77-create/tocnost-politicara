@@ -1,3 +1,55 @@
-# tocnost-politicara
+# Točnost političkih tvrdnji: Plenković i Milanović
 
-Istraživanje točnosti provjerljivih tvrdnji hrvatskih političara.
+Istraživački projekt koji mjeri točnost provjerljivih činjeničnih tvrdnji
+Andreja Plenkovića i Zorana Milanovića (2020.–2026.) i ispituje razlikuju li se
+točne i netočne tvrdnje po temi, kontekstu i jeziku.
+
+Projekt mjeri **točnost tvrdnji, a ne laganje**: netočna tvrdnja može biti
+pogreška, zastarjeli podatak ili obmana, a namjeru nije moguće pouzdano utvrditi.
+Ne koriste se analiza lica, glasa ni govora tijela.
+
+Nacrt istraživanja: [Claude dokument](https://claude.ai/artifact/6iPh6d4pT5d2JDzWkGdBB6)
+
+## Faze
+
+| Faza | Sadržaj | Stanje |
+| --- | --- | --- |
+| 1 | Struktura, priručnik za kodiranje, skripte, prikupljanje Faktografovih provjera | u tijeku |
+| 2 | Kodiranje Faktografovih provjera (kontrolni skup), pilot pouzdanosti | čeka |
+| 3 | Korpus: ParlaMint-HR, konferencije, intervjui, društvene mreže; izdvajanje tvrdnji | čeka |
+| 4 | Provjera točnosti uzorka (300–400 tvrdnji po akteru), dvostruko kodiranje 20 % | čeka |
+| 5 | Analiza i pisanje članka | čeka |
+
+## Struktura
+
+```
+docs/kodni-prirucnik.md        pravila izdvajanja, varijable, ljestvica točnosti
+scripts/collect_faktograf.py   Faktografove provjere (WordPress API) -> data/raw/faktograf.jsonl
+scripts/parlamint_hr.py        govori jednog govornika iz ParlaMint-HR -> CSV
+scripts/izdvoji_tvrdnje.py     kandidati za provjerljive tvrdnje iz transkripata
+data/raw/                      prikupljeni podaci (skraćeni izvadci + poveznice)
+data/kodirano/tvrdnje.csv      kodirane tvrdnje (predložak s varijablama iz priručnika)
+.github/workflows/             automatsko prikupljanje u oblaku
+tests/                         testovi skripti
+```
+
+## Pokretanje
+
+Prikupljanje Faktografovih provjera radi se u GitHub Actionsu (radnja
+"Prikupi Faktografove provjere"): pokreće se ručno, pri promjeni skripte i svaki
+ponedjeljak, a rezultat sprema u `data/raw/faktograf.jsonl`.
+
+Lokalno:
+
+```bash
+pip install -r requirements.txt
+python -m pytest
+python scripts/collect_faktograf.py --out data/raw/faktograf.jsonl
+```
+
+## Izvori i prava
+
+- Provjere: [Faktograf.hr](https://faktograf.hr/) (HND i GONG). U repozitoriju su samo
+  kratki izvadci (citirana izjava i zaključak) radi kodiranja; cijeli tekstovi
+  pripadaju Faktografu i dostupni su preko poveznice uz svaki zapis.
+- Saborski govori: korpus ParlaMint-HR (CLARIN.SI, licenca CC BY).

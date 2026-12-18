@@ -1,0 +1,35 @@
+name: Prikupi Faktografove provjere
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/collect_faktograf.py
+      - .github/workflows/prikupi-faktograf.yml
+  schedule:
+    - cron: "17 5 * * 1"   # svaki ponedjeljak, nove provjere
+
+permissions:
+  contents: write
+
+jobs:
+  prikupi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python scripts/collect_faktograf.py --out data/raw/faktograf.jsonl
+      - name: Spremi podatke u repozitorij
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/faktograf.jsonl
+          if git diff --cached --quiet; then
+            echo "Nema promjena."
+          else
+            git commit -m "Podaci: Faktografove provjere ($(date -u +%Y-%m-%d))"
+            git push
+          fi
