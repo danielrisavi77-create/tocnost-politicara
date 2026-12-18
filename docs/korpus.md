@@ -6,12 +6,18 @@
 | --- | --- | --- | --- | --- |
 | ParlaMint-HR 5.0 (Sabor) | Plenković | 15. 1. 2020. – 14. 7. 2022. | 785 iskaza, 30 saborskih dana, ~213 000 riječi | `data/raw/parlamint_plenkovic.csv` |
 | ParlaMint-HR 5.0 (Sabor) | Milanović | — | 0 | — |
-| predsjednik.hr | Milanović | od 19. 2. 2020. | prikuplja se u GitHub Actionsu | `data/raw/predsjednik.jsonl` |
+| predsjednik.hr | Milanović | 19. 2. 2020. – 18. 12. 2026. | 3 401 objava (2 451 vijesti i govora, ~913 000 riječi); 5 561 citat | `data/raw/predsjednik.jsonl`, `data/raw/predsjednik_citati.csv` |
 
 Kandidati za provjerljive tvrdnje (pravila iz `izdvoji_tvrdnje.py`):
 `data/kandidati/plenkovic_sabor.csv`, 1 872 kandidata od 8 336 rečenica.
 Kandidate još treba ručno potvrditi prema priručniku; dio s jedinim signalom
 "brojka" (oko 850) sadrži mnogo godina i rednih brojeva, pa je tu preciznost niska.
+
+Za Milanovića: `data/kandidati/milanovic_predsjednik.csv`, 1 446 kandidata od
+16 261 rečenice iz citata (2020: 127, 2021: 306, 2022: 258, 2023: 196, 2024: 248,
+2025: 157, 2026: 154). Jedinica su citati u navodnicima iz izvještaja Ureda;
+citat se odbacuje ako mu neposredno prethodi glagol govorenja u ženskom rodu
+(17 takvih). Oznaka `izravni_govor` po naslovu je nepouzdana i ne koristi se.
 
 ## Što se iz ovoga vidi za dizajn
 
@@ -23,15 +29,17 @@ Kandidate još treba ručno potvrditi prema priručniku; dio s jedinim signalom
 2. **ParlaMint-HR završava 15. 7. 2022.** Za Sabor od jeseni 2022. do 2026. treba
    vlastito prikupljanje fonograma s edoc.sabor.hr (isti izvor iz kojeg je nastao
    ParlaMint-HR).
-3. **Datumi.** U ParlaMintu je dan izlaganja datum iz naziva datoteke. TSV stupac
+3. **Odabir citata nije neutralan.** Citate na predsjednik.hr bira Milanovićev
+   ured, pa su vjerojatno pristrani prema izjavama koje ured želi istaknuti, a
+   saborski transkripti su potpuni. Pravedan par Milanovićevim citatima su
+   Plenkovićeve izjave koje objavljuje Vlada (vlada.gov.hr), gdje je pristranost
+   istog tipa. To treba navesti u članku kao ograničenje i kontrolirati izvorom.
+4. **Datumi.** U ParlaMintu je dan izlaganja datum iz naziva datoteke. TSV stupac
    `Sitting` nosi datum kraja zasjedanja i nije upotrebljiv za traženje snimke.
 
 ## Sljedeći koraci
 
-- Pokrenuti radnju "Prikupi objave predsjednika" i pregledati zapisnik
-  (`data/raw/predsjednik_zapisnik.log`): koje vrste objava postoje i koliko je
-  izravnih izjava, a koliko izvještaja u trećem licu.
-- Za Plenkovića isti tip izvora: izjave i konferencije s vlada.gov.hr (stranica je
+- **Prvo:** za Plenkovića isti tip izvora kao kod Milanovića: izjave i konferencije s vlada.gov.hr (stranica je
   dostupna iz oblaka).
 - Fonogrami Sabora 2022.–2026. (edoc.sabor.hr).
 - Na uzorku od 200 kandidata izmjeriti preciznost pravila i suziti signal "brojka".

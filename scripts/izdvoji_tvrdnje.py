@@ -75,6 +75,7 @@ def main() -> int:
     ap.add_argument("--akter", required=True)
     ap.add_argument("--kontekst", required=True)
     ap.add_argument("--stupac-teksta", default="tekst")
+    ap.add_argument("--stupac-id", default="iskaz_id")
     args = ap.parse_args()
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -88,7 +89,7 @@ def main() -> int:
                 n_ulaz += 1
                 ok, s = je_kandidat(rec)
                 if ok:
-                    izvor = red.get("iskaz_id", "")
+                    izvor = red.get(args.stupac_id, "")
                     w.writerow([f"{izvor}#{i}", izvor, red.get("datum", ""), args.akter, args.kontekst, rec, ";".join(s)])
                     n_izlaz += 1
 

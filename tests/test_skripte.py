@@ -91,3 +91,13 @@ def test_predsjednik_zapis():
     assert z["datum"] == "2023-05-04" and z["rubrika"] == "vijesti" and z["izravni_govor"]
     assert z["citati"] == ["Inflacija je u Hrvatskoj bila najviša u eurozoni."]
     assert "x" not in z["tekst"].split()
+
+
+def test_predsjednik_citati_preskace_drugog_govornika():
+    import predsjednik_citati as pc
+    t = ("Predsjednik je rekao: „Hrvatska ima najnižu nezaposlenost u posljednjih trideset godina.“ "
+         "Ministrica je potom rekla: „Proračun za obranu porast će za dvadeset posto iduće godine.“")
+    c = pc.citati_s_kontekstom(t)
+    assert len(c) == 2
+    assert not pc.DRUGI_GOVORNIK.search(c[0][1][-80:])
+    assert pc.DRUGI_GOVORNIK.search(c[1][1][-80:])
